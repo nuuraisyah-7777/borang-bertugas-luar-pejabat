@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Digital Interaktif</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* KEMBALI KEPADA SUSUNAN ASAL ANDA YANG SEMPURNA */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #525659;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #kertas-borang {
+            position: relative;
+            background-color: white;
+            width: 793px; 
+            height: 1122px; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            
+            background-image: url('https://drive.google.com/thumbnail?id=1Jas09eQ8_c3lrIm5glCS2ywiEUT9sUBm&sz=w2500');
+            /* DIKEMBALIKAN KEPADA 'cover' SEPERTI ASAL SUPAYA PREVIEW TIDAK LARI */
+            background-size: cover; 
+            background-position: center;
+            background-repeat: no-repeat;
+            margin-bottom: 20px; 
+            overflow: hidden; 
+        }
+
+        .input-terapung {
+            position: absolute;
+            background-color: rgba(255, 235, 59, 0.3);
+            border: 1px dashed #2196F3;
+            font-size: 15px;
+            padding: 5px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            resize: none;
+        }
+
+        .kanvas-terapung {
+            position: absolute;
+            background-color: rgba(255, 235, 59, 0.3);
+            border: 2px dashed #ff9800;
+            cursor: crosshair;
+        }
+
+        #kawasan-butang {
+            margin: 0 auto 20px auto; 
+            text-align: center;
+            width: 793px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            order: 2; 
+        }
+        
+        #kertas-borang {
+             order: 1;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            margin: 5px;
+            transition: 0.3s;
+        }
+        button:hover { opacity: 0.8; }
+        .btn-print { background-color: #2196F3; color: white; font-weight: bold; }
+        .btn-download { background-color: #4CAF50; color: white; font-weight: bold; }
+        .btn-clear { background-color: #f44336; color: white; font-weight: bold; }
+        
+        .sembunyi-border .input-terapung, 
+        .sembunyi-border .kanvas-terapung { 
+            border-color: transparent !important; 
+            background-color: transparent !important; 
+        }
+
+        .mod-muat-turun {
+            margin: 0 !important;
+            box-shadow: none !important;
+        }
+
+        body.mod-muat-turun-body {
+            margin: 0 !important;
+            padding: 0 !important;
+            background-color: white !important;
+            /* Membuang flexbox HANYA semasa butang download ditekan untuk halang kotak beralih */
+            display: block !important; 
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0mm;
+            }
+            body { 
+                background-color: white; 
+                margin: 0; 
+                padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #kertas-borang { 
+                box-shadow: none; 
+                margin: 0; 
+                padding: 0;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+                page-break-before: avoid;
+            }
+            #kawasan-butang { display: none !important; }
+            .input-terapung, .kanvas-terapung { 
+                border-color: transparent !important; 
+                background-color: transparent !important; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- KERTAS BORANG A4 -->
+<div id="kertas-borang">
+    
+    <input type="text" id="nama" class="input-terapung" style="top: 145px; left: 200px; width: 550px; height: 25px;" placeholder="Nama Pegawai">
+    <input type="text" id="jawatan" class="input-terapung" style="top: 170px; left: 200px; width: 550px; height: 25px;" placeholder="Jawatan & Gred">
+    <input type="text" id="jabatan" class="input-terapung" style="top: 195px; left: 200px; width: 550px; height: 25px;" placeholder="Jabatan / Unit">
+    
+    <textarea id="tarikh_bertugas" class="input-terapung" style="top: 305px; left: 42px; width: 80px; height: 198px;" placeholder="Tarikh"></textarea>
+    <textarea id="pergerakan" class="input-terapung" style="top: 305px; left: 140px; width: 115px; height: 198px;" placeholder="Pergerakan ke tempat dilawati"></textarea>
+    <textarea id="tujuan" class="input-terapung" style="top: 305px; left: 270px; width: 195px; height: 198px;" placeholder="Tujuan / Aktiviti / Program"></textarea>
+    
+    <input type="text" id="jarak" class="input-terapung" style="top: 313px; left: 593px; width: 49px; height: 23px;">
+    <input type="text" id="kos" class="input-terapung" style="top: 313px; left: 692px; width: 66px; height: 23px;">
+    
+    <textarea id="penumpang" class="input-terapung" style="top: 395px; left: 496px; width: 249px; height: 108px;"></textarea>
+    <textarea id="sebab" class="input-terapung" style="top: 555px; left: 42px; width: 705px; height: 120px;"></textarea>
+    
+    <!-- Kanvas tanpa 'px' supaya anda boleh sign dengan sempurna -->
+    <canvas id="signature-pad" class="kanvas-terapung" width="180" height="55" style="top: 685px; left: 200px;"></canvas>
+    
+    <input type="date" id="tarikh" class="input-terapung" style="top: 747px; left: 200px; width: 180px; height: 30px;">
+
+</div>
+
+<!-- KAWASAN BUTANG -->
+<div id="kawasan-butang">
+    <button class="btn-clear" id="clear">Padam Tanda Tangan</button>
+    <button class="btn-print" onclick="window.print()">🖨️ Cetak (Print)</button>
+    <button class="btn-download" onclick="muatTurunPDF()">💾 Muat Turun PDF</button>
+</div>
+
+<script>
+    var canvas = document.getElementById('signature-pad');
+    
+    var signaturePad = new SignaturePad(canvas, {
+        minWidth: 0.5,
+        maxWidth: 1.2,
+        penColor: "black"
+    });
+
+    document.getElementById('clear').addEventListener('click', function () {
+        signaturePad.clear();
+    });
+
+    // Menukar imej Google Drive kepada teks (Base64) di latar belakang 
+    // supaya PDF sentiasa menjumpai gambar tersebut apabila ditekan muat turun.
+    var isBase64Ready = false;
+    var base64Image = "";
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var urlAsal = 'https://drive.google.com/thumbnail?id=1Jas09eQ8_c3lrIm5glCS2ywiEUT9sUBm&sz=w2500';
+        var proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(urlAsal);
+        
+        fetch(proxyUrl)
+            .then(function(res) { return res.blob(); })
+            .then(function(blob) {
+                var reader = new FileReader();
+                reader.onloadend = function() {
+                    base64Image = reader.result;
+                    isBase64Ready = true;
+                }
+                reader.readAsDataURL(blob);
+            }).catch(function(e) { console.log("Gagal menukar gambar latar belakang."); });
+    });
+
+    // ====================================================================
+    // FORMAT TARIKH DD/MM/YYYY UNTUK BUTANG CETAK (PRINT)
+    // ====================================================================
+    var tarikhAsalCetak = "";
+    window.addEventListener('beforeprint', function() {
+        var tarikhInput = document.getElementById('tarikh');
+        tarikhAsalCetak = tarikhInput.value;
+        if (tarikhAsalCetak && tarikhInput.type === 'date') {
+            var p = tarikhAsalCetak.split('-');
+            tarikhInput.type = 'text';
+            tarikhInput.value = p[2] + '/' + p[1] + '/' + p[0]; // Jadi DD/MM/YYYY
+        }
+    });
+
+    window.addEventListener('afterprint', function() {
+        var tarikhInput = document.getElementById('tarikh');
+        if (tarikhAsalCetak) {
+            tarikhInput.type = 'date';
+            tarikhInput.value = tarikhAsalCetak;
+        }
+    });
+
+    function muatTurunPDF() {
+        window.scrollTo(0, 0);
+
+        var namaPegawai = document.getElementById('nama').value;
+        if (namaPegawai === "") namaPegawai = "TanpaNama";
+
+        // ====================================================================
+        // FORMAT TARIKH DD/MM/YYYY UNTUK MUAT TURUN & NAMA FAIL
+        // ====================================================================
+        var tarikhInput = document.getElementById('tarikh');
+        var tarikhAsal = tarikhInput.value;
+        var tarikhFail = "TanpaTarikh";
+
+        if (tarikhAsal) {
+            var p = tarikhAsal.split('-');
+            if (p.length === 3) tarikhFail = p[2] + "-" + p[1] + "-" + p[0]; // DD-MM-YYYY untuk nama fail
+        }
+
+        var namaFail = namaPegawai + "_" + tarikhFail + ".pdf";
+        
+        // Tukar paparan input ke teks DD/MM/YYYY sementara PDF ditangkap
+        if (tarikhAsal && tarikhInput.type === 'date') {
+            var parts = tarikhAsal.split('-');
+            tarikhInput.type = 'text';
+            tarikhInput.value = parts[2] + '/' + parts[1] + '/' + parts[0];
+        }
+
+        var elemenBorang = document.getElementById('kertas-borang');
+
+        // Gantikan background URL dengan kod Base64 yang telah diproses
+        var gayaAsalBg = elemenBorang.style.backgroundImage;
+        if (isBase64Ready) {
+            elemenBorang.style.backgroundImage = 'url(' + base64Image + ')';
+        }
+
+        // Buang gaya yang boleh mengganggu saiz PDF
+        elemenBorang.classList.add('sembunyi-border');
+        elemenBorang.classList.add('mod-muat-turun');
+        document.body.classList.add('mod-muat-turun-body');
+
+        var tetapan = {
+            margin:       0,
+            filename:     namaFail,
+            image:        { type: 'jpeg', quality: 1.0 }, 
+            // PENYELESAIAN KUALITI: Scale ditingkatkan ke 3.5 untuk kualiti yang sangat tajam
+            html2canvas:  { scale: 3.5, useCORS: true, scrollY: 0, scrollX: 0 },
+            jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        // Tunggu 100ms untuk membenarkan kedudukan borang "stabil" di skrin
+        setTimeout(function() {
+            html2pdf().set(tetapan).from(elemenBorang).save().then(function() {
+                // Kembalikan gaya asal selepas muat turun berjaya!
+                elemenBorang.style.backgroundImage = gayaAsalBg;
+                elemenBorang.classList.remove('sembunyi-border');
+                elemenBorang.classList.remove('mod-muat-turun');
+                document.body.classList.remove('mod-muat-turun-body');
+                
+                // Kembalikan kotak tarikh kepada kalendar (date) semula
+                if (tarikhAsal) {
+                    tarikhInput.type = 'date';
+                    tarikhInput.value = tarikhAsal;
+                }
+            });
+        }, 100);
+    }
+</script>
+
+</body>
+</html>
